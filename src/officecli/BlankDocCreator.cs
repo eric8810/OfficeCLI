@@ -660,11 +660,31 @@ public static class BlankDocCreator
         );
         slideMasterPart.SlideMaster.Save();
 
+        // Create a default blank slide so the PPTX opens without repair prompts.
+        // Uses the Blank layout (rId1 under slideMasterPart), consistent with
+        // the empty-document convention of major OOXML producers.
+        var slidePart = presentationPart.AddNewPart<DocumentFormat.OpenXml.Packaging.SlidePart>("rId6");
+        slidePart.Slide = new DocumentFormat.OpenXml.Presentation.Slide(
+            new DocumentFormat.OpenXml.Presentation.CommonSlideData(
+                new DocumentFormat.OpenXml.Presentation.ShapeTree(
+                    new DocumentFormat.OpenXml.Presentation.NonVisualGroupShapeProperties(
+                        new DocumentFormat.OpenXml.Presentation.NonVisualDrawingProperties { Id = 1, Name = "" },
+                        new DocumentFormat.OpenXml.Presentation.NonVisualGroupShapeDrawingProperties(),
+                        new DocumentFormat.OpenXml.Presentation.ApplicationNonVisualDrawingProperties()
+                    ),
+                    new DocumentFormat.OpenXml.Presentation.GroupShapeProperties()
+                )
+            )
+        );
+        slidePart.AddPart(slideLayoutPart);
+
         presentationPart.Presentation = new DocumentFormat.OpenXml.Presentation.Presentation(
             new DocumentFormat.OpenXml.Presentation.SlideMasterIdList(
                 new DocumentFormat.OpenXml.Presentation.SlideMasterId { Id = 2147483648, RelationshipId = "rId1" }
             ),
-            new SlideIdList(),
+            new DocumentFormat.OpenXml.Presentation.SlideIdList(
+                new DocumentFormat.OpenXml.Presentation.SlideId { Id = 256, RelationshipId = "rId6" }
+            ),
             new SlideSize { Cx = (int)SlideSizeDefaults.Widescreen16x9Cx, Cy = (int)SlideSizeDefaults.Widescreen16x9Cy },
             new NotesSize { Cx = SlideSizeDefaults.NotesPortraitCx, Cy = SlideSizeDefaults.NotesPortraitCy }
         );
