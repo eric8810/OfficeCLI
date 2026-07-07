@@ -1782,6 +1782,8 @@ public partial class WordHandler
         // resurrecting as live text. del converts FieldCode→DeletedFieldCode
         // (delInstrText is the only valid field-code form inside <w:del>).
         WrapRunsInRevision(fieldRuns, properties);
+        if (effectiveType == "seq")
+            RecalcSeqFields();
         return resultPath;
     }
 
