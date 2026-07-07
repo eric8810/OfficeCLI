@@ -28,7 +28,11 @@ internal partial class FormulaEvaluator
             "COUNT" => FR(nums().Length),
             "COUNTA" => FR(args.Sum(a => AsRangeData(a) is { } rd ? rd.ToFlatResults().Count(c => c != null && !c.IsError && c.AsString() != "")
                 : a is FormulaResult r && !r.IsError && !r.IsRange && r.AsString() != "" ? 1 : a is double[] arr ? arr.Length : 0)),
-            "COUNTBLANK" => FR(0),
+            // COUNTBLANK counts truly empty cells plus cells whose formula returns ""
+            // (e.g. =""), matching Excel semantics. This is different from ISBLANK,
+            // which returns FALSE for ="" cells.
+            "COUNTBLANK" => FR(args.Sum(a => AsRangeData(a) is { } rd ? rd.ToFlatResults().Count(c => c == null || c.IsBlank || (c.IsString && c.AsString() == ""))
+                : a is FormulaResult r && !r.IsError && !r.IsRange && (r.IsBlank || (r.IsString && r.AsString() == "")) ? 1 : a is double[] ? 0 : 0)),
             "MIN" => CheckRangeErrors(args) ?? (nums() is { Length: > 0 } mn ? FR(mn.Min()) : FR(0)),
             "MAX" => CheckRangeErrors(args) ?? (nums() is { Length: > 0 } mx ? FR(mx.Max()) : FR(0)),
             "ABS" => FR(Math.Abs(num(0))),
